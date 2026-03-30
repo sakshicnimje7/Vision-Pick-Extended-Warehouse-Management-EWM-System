@@ -1,0 +1,203 @@
+<mvc:View
+    controllerName="com.visionpick.ui.controller.Main"
+    displayBlock="true"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns:core="sap.ui.core"
+    xmlns:f="sap.f"
+    xmlns:cards="sap.f.cards"
+    xmlns:layout="sap.ui.layout"
+    xmlns="sap.m">
+    
+    <Page id="page" title="Vision-Pick EWM System" class="sapUiContentPadding">
+        <headerContent>
+            <Button id="userButton" icon="sap-icon://employee" text="{localModel>/currentUser/name}" press="onUserPress" />
+        </headerContent>
+        <content>
+            <IconTabBar id="iconTabBar" select="onTabSelect" class="sapUiResponsiveContentPadding">
+                <!-- Picking Tab -->
+                <items>
+                    <IconTabFilter icon="sap-icon://product" text="Pick Tasks" key="pick">
+                        <VBox class="sapUiSmallMargin">
+                            <Title text="Warehouse RF Validation" level="H2" class="sapUiTinyMarginBottom"/>
+                            <HBox alignItems="Center" class="sapUiSmallMarginBottom">
+                                <Label text="Current User:" class="sapUiTinyMarginEnd"/>
+                                <Text text="{localModel>/currentUser/name}" class="sapUiTinyMarginEnd"/>
+                                <ObjectStatus text="{localModel>/currentUser/role}" state="Success"/>
+                            </HBox>
+                            <Text text="Scan your current location bin to get the next best task." class="sapUiSmallMarginBottom"/>
+                            
+                            <!-- Scanner UI Area -->
+                            <VBox id="scannerContainer" visible="true" alignItems="Center" class="sapUiSmallMarginBottom">
+                                <core:HTML content="&lt;div id='reader' style='width:300px; padding-bottom: 20px;'&gt;&lt;/div&gt;" />
+                                <Button id="scanButton" text="Start Scanner" press="onStartScan" type="Emphasized" icon="sap-icon://bar-code" />
+                                <Button id="stopScanButton" text="Stop Scanner" press="onStopScan" type="Reject" icon="sap-icon://stop" visible="false" />
+                            </VBox>
+
+                            <!-- Input fallback -->
+                            <HBox alignItems="Center">
+                                <Input id="manualBinInput" placeholder="Manual Bin Entry (e.g. BIN-A01)" width="200px" class="sapUiTinyMarginEnd" submit="onManualSubmit" />
+                                <Button text="Submit Bin" press="onManualSubmit" type="Emphasized"/>
+                                <Button text="Reset Data" press="onResetData" type="Default" class="sapUiSmallMarginStart" />
+                            </HBox>
+
+                            <!-- Result Area: Next Best Task -->
+                            <f:Card id="taskCard" visible="false" class="sapUiMediumMarginTop">
+                                <f:header>
+                                    <cards:Header title="Next Best Task" subtitle="{localModel>/nextTask/product}" iconSrc="sap-icon://product" />
+                                </f:header>
+                                <f:content>
+                                    <VBox class="sapUiSmallMargin">
+                                        <HBox justifyContent="SpaceBetween" class="sapUiTinyMarginBottom">
+                                            <Label text="Task Type:" design="Bold"/>
+                                            <ObjectStatus text="{localModel>/nextTask/taskType}" state="Information"/>
+                                        </HBox>
+                                        <HBox justifyContent="SpaceBetween" class="sapUiTinyMarginBottom">
+                                            <Label text="SKU:" design="Bold"/>
+                                            <Text text="{localModel>/nextTask/sku}" />
+                                        </HBox>
+                                        <HBox justifyContent="SpaceBetween" class="sapUiTinyMarginBottom">
+                                            <Label text="Product:" design="Bold"/>
+                                            <Text text="{localModel>/nextTask/product}" />
+                                        </HBox>
+                                        <HBox justifyContent="SpaceBetween" class="sapUiTinyMarginBottom">
+                                            <Label text="Status:" design="Bold"/>
+                                            <ObjectStatus text="{localModel>/nextTask/status}" state="Warning" />
+                                        </HBox>
+                                        <HBox justifyContent="SpaceBetween" class="sapUiTinyMarginBottom">
+                                            <Label text="Target Bin:" design="Bold"/>
+                                            <Text text="{localModel>/nextTask/bin_ID}" />
+                                        </HBox>
+                                        <HBox justifyContent="SpaceBetween" class="sapUiTinyMarginBottom">
+                                            <Label text="Quantity:" design="Bold"/>
+                                            <Text text="{localModel>/nextTask/quantity} {localModel>/nextTask/uom}" />
+                                        </HBox>
+                                        <HBox justifyContent="SpaceBetween" class="sapUiTinyMarginBottom">
+                                            <Label text="Priority:" design="Bold"/>
+                                            <ObjectStatus text="{= ${localModel>/nextTask/priority} === 1 ? 'High' : ${localModel>/nextTask/priority} === 2 ? 'Medium' : 'Low' }" 
+                                                         state="{= ${localModel>/nextTask/priority} === 1 ? 'Error' : ${localModel>/nextTask/priority} === 2 ? 'Warning' : 'Success' }"/>
+                                        </HBox>
+                                        
+                                        <Button text="Confirm Pick" type="Accept" class="sapUiSmallMarginTop" press="onConfirmPick" width="100%" icon="sap-icon://accept"/>
+                                    </VBox>
+                                </f:content>
+                            </f:Card>
+                            
+                            <MessageStrip id="noTaskMessage" text="No tasks available in your zone or warehouse." type="Information" showIcon="true" visible="false" class="sapUiMediumMarginTop" />
+                        </VBox>
+                    </IconTabFilter>
+
+                    <!-- Dashboard Tab -->
+                    <IconTabFilter icon="sap-icon://business-objects-experience" text="Dashboard" key="dashboard">
+                        <VBox class="sapUiSmallMargin">
+                            <Title text="Performance Dashboard" level="H2" class="sapUiMediumMarginBottom"/>
+                            
+                            <layout:Grid defaultSpan="L4 M6 S12" class="sapUiSmallMarginBottom">
+                                <!-- Total Tasks -->
+                                <f:Card class="sapUiTinyMargin">
+                                    <f:header>
+                                        <cards:Header title="Total Tasks" subtitle="All tasks in system" iconSrc="sap-icon://task"/>
+                                    </f:header>
+                                    <f:content>
+                                        <VBox alignItems="Center" class="sapUiMediumMargin">
+                                            <Title text="{localModel>/metrics/totalTasks}" level="H1"/>
+                                        </VBox>
+                                    </f:content>
+                                </f:Card>
+
+                                <!-- Completed Today -->
+                                <f:Card class="sapUiTinyMargin">
+                                    <f:header>
+                                        <cards:Header title="Completed Today" subtitle="Tasks finished today" iconSrc="sap-icon://accept"/>
+                                    </f:header>
+                                    <f:content>
+                                        <VBox alignItems="Center" class="sapUiMediumMargin">
+                                            <Title text="{localModel>/metrics/completedToday}" level="H1" class="sapUiSuccessColor"/>
+                                        </VBox>
+                                    </f:content>
+                                </f:Card>
+
+                                <!-- Open Tasks -->
+                                <f:Card class="sapUiTinyMargin">
+                                    <f:header>
+                                        <cards:Header title="Open Tasks" subtitle="Remaining work" iconSrc="sap-icon://pending"/>
+                                    </f:header>
+                                    <f:content>
+                                        <VBox alignItems="Center" class="sapUiMediumMargin">
+                                            <Title text="{localModel>/metrics/openTasks}" level="H1" class="sapUiWarningColor"/>
+                                        </VBox>
+                                    </f:content>
+                                </f:Card>
+
+                                <!-- Avg Completion Time -->
+                                <f:Card class="sapUiTinyMargin">
+                                    <f:header>
+                                        <cards:Header title="Avg Time" subtitle="Per task (seconds)" iconSrc="sap-icon://time-entry-request"/>
+                                    </f:header>
+                                    <f:content>
+                                        <VBox alignItems="Center" class="sapUiMediumMargin">
+                                            <Title text="{localModel>/metrics/avgCompletionTime}s" level="H1"/>
+                                        </VBox>
+                                    </f:content>
+                                </f:Card>
+
+                                <!-- Tasks per Hour -->
+                                <f:Card class="sapUiTinyMargin">
+                                    <f:header>
+                                        <cards:Header title="Tasks/Hour" subtitle="Last hour" iconSrc="sap-icon://performance"/>
+                                    </f:header>
+                                    <f:content>
+                                        <VBox alignItems="Center" class="sapUiMediumMargin">
+                                            <Title text="{localModel>/metrics/tasksPerHour}" level="H1" class="sapUiInformationColor"/>
+                                        </VBox>
+                                    </f:content>
+                                </f:Card>
+                            </layout:Grid>
+
+                            <Button text="Refresh Metrics" press="onRefreshMetrics" type="Default" icon="sap-icon://refresh" class="sapUiSmallMarginTop"/>
+                        </VBox>
+                    </IconTabFilter>
+
+                    <!-- History Tab -->
+                    <IconTabFilter icon="sap-icon://history" text="History" key="history">
+                        <VBox class="sapUiSmallMargin">
+                            <Title text="Completed Tasks" level="H2" class="sapUiMediumMarginBottom"/>
+                            <Table id="historyTable" 
+                                   items="{
+                                       path: '/TaskHistory',
+                                       sorter: {path: 'completedAt', descending: true}
+                                   }"
+                                   class="sapUiSmallMarginTop"
+                                   growing="true"
+                                   growingThreshold="20">
+                                <columns>
+                                    <Column><Text text="SKU"/></Column>
+                                    <Column><Text text="Product"/></Column>
+                                    <Column><Text text="Bin"/></Column>
+                                    <Column><Text text="Qty"/></Column>
+                                    <Column><Text text="Type"/></Column>
+                                    <Column><Text text="Completed By"/></Column>
+                                    <Column><Text text="Time"/></Column>
+                                    <Column><Text text="Duration"/></Column>
+                                </columns>
+                                <items>
+                                    <ColumnListItem>
+                                        <cells>
+                                            <Text text="{sku}"/>
+                                            <Text text="{product}"/>
+                                            <Text text="{bin_ID}"/>
+                                            <Text text="{quantity} {uom}"/>
+                                            <ObjectStatus text="{taskType}" state="Information"/>
+                                            <Text text="{completedBy}"/>
+                                            <Text text="{path: 'completedAt', type: 'sap.ui.model.type.DateTime', formatOptions: {pattern: 'HH:mm:ss'}}"/>
+                                            <Text text="{duration}s"/>
+                                        </cells>
+                                    </ColumnListItem>
+                                </items>
+                            </Table>
+                        </VBox>
+                    </IconTabFilter>
+                </items>
+            </IconTabBar>
+        </content>
+    </Page>
+</mvc:View>

@@ -1,0 +1,32 @@
+{
+  "name": "vision-pick",
+  "version": "1.0.0",
+  "description": "Vision-Pick Assistant (CAP Java + UI5)",
+  "repository": "<Add your repository here>",
+  "license": "UNLICENSED",
+  "private": true,
+  "dependencies": {
+    "sqlite3": "^5.1.7"
+  },
+  "devDependencies": {
+    "@cap-js/cds-types": "^0.6",
+    "@sap/cds-dk": "^8"
+  },
+  "scripts": {
+    "start": "cds watch",
+    "build": "cds build"
+  },
+  "cds": {
+    "build": {
+      "tasks": [
+        {
+          "for": "java",
+          "src": "srv",
+          "options": {
+            "generateXsuaaBuildItem": false
+          }
+        }
+      ]
+    }
+  }
+}

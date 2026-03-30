@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="4.0" xmlns:edmx="http://docs.oasis-open.org/odata/ns/edmx">
+  <edmx:Reference Uri="https://sap.github.io/odata-vocabularies/vocabularies/Common.xml">
+    <edmx:Include Alias="Common" Namespace="com.sap.vocabularies.Common.v1"/>
+  </edmx:Reference>
+  <edmx:Reference Uri="https://oasis-tcs.github.io/odata-vocabularies/vocabularies/Org.OData.Core.V1.xml">
+    <edmx:Include Alias="Core" Namespace="Org.OData.Core.V1"/>
+  </edmx:Reference>
+  <edmx:DataServices>
+    <Schema Namespace="TaskService" xmlns="http://docs.oasis-open.org/odata/ns/edm">
+      <Annotation Term="Core.Links">
+        <Collection>
+          <Record>
+            <PropertyValue Property="rel" String="author"/>
+            <PropertyValue Property="href" String="https://cap.cloud.sap"/>
+          </Record>
+        </Collection>
+      </Annotation>
+      <EntityContainer Name="EntityContainer">
+        <EntitySet Name="Bins" EntityType="TaskService.Bins"/>
+        <EntitySet Name="Tasks" EntityType="TaskService.Tasks">
+          <NavigationPropertyBinding Path="bin" Target="Bins"/>
+        </EntitySet>
+        <ActionImport Name="getNextBestTask" Action="TaskService.getNextBestTask" EntitySet="Tasks"/>
+        <ActionImport Name="confirmPick" Action="TaskService.confirmPick"/>
+      </EntityContainer>
+      <EntityType Name="Bins">
+        <Key>
+          <PropertyRef Name="ID"/>
+        </Key>
+        <Property Name="ID" Type="Edm.String" MaxLength="50" Nullable="false"/>
+        <Property Name="zone" Type="Edm.String" MaxLength="20"/>
+        <Property Name="aisle" Type="Edm.String" MaxLength="10"/>
+        <Property Name="x_coord" Type="Edm.Int32"/>
+        <Property Name="y_coord" Type="Edm.Int32"/>
+      </EntityType>
+      <EntityType Name="Tasks">
+        <Key>
+          <PropertyRef Name="ID"/>
+        </Key>
+        <Property Name="ID" Type="Edm.Guid" Nullable="false"/>
+        <NavigationProperty Name="bin" Type="TaskService.Bins">
+          <ReferentialConstraint Property="bin_ID" ReferencedProperty="ID"/>
+        </NavigationProperty>
+        <Property Name="bin_ID" Type="Edm.String" MaxLength="50"/>
+        <Property Name="product" Type="Edm.String" MaxLength="100"/>
+        <Property Name="quantity" Type="Edm.Int32"/>
+        <Property Name="status" Type="Edm.String" MaxLength="20" DefaultValue="OPEN"/>
+        <Property Name="priority" Type="Edm.Int32" DefaultValue="2"/>
+      </EntityType>
+      <Action Name="getNextBestTask" IsBound="false">
+        <Parameter Name="currentBinId" Type="Edm.String"/>
+        <ReturnType Type="TaskService.Tasks"/>
+      </Action>
+      <Action Name="confirmPick" IsBound="false">
+        <Parameter Name="taskId" Type="Edm.Guid"/>
+        <ReturnType Type="Edm.Boolean"/>
+      </Action>
+      <Annotations Target="TaskService.Tasks/ID">
+        <Annotation Term="Core.ComputedDefaultValue" Bool="true"/>
+      </Annotations>
+    </Schema>
+  </edmx:DataServices>
+</edmx:Edmx>

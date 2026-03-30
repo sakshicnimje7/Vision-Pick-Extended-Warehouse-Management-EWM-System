@@ -1,0 +1,7 @@
+ID;name;role;zone;active
+PICKER01;John Smith;PICKER;ZONE-A;true
+PICKER02;Sarah Johnson;PICKER;ZONE-B;true
+PICKER03;Mike Williams;PICKER;ZONE-C;true
+MANAGER01;Lisa Anderson;MANAGER;;true
+SUPERVISOR01;David Brown;SUPERVISOR;;true
+DEMO_USER;Demo Worker;PICKER;;true

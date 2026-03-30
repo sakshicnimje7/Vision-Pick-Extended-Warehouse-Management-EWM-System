@@ -1,0 +1,190 @@
+{
+  "namespace": "visionpick",
+  "definitions": {
+    "visionpick.Bins": {
+      "kind": "entity",
+      "elements": {
+        "ID": {
+          "key": true,
+          "type": "cds.String",
+          "length": 50
+        },
+        "zone": {
+          "type": "cds.String",
+          "length": 20
+        },
+        "aisle": {
+          "type": "cds.String",
+          "length": 10
+        },
+        "x_coord": {
+          "type": "cds.Integer"
+        },
+        "y_coord": {
+          "type": "cds.Integer"
+        }
+      }
+    },
+    "visionpick.Tasks": {
+      "kind": "entity",
+      "elements": {
+        "ID": {
+          "key": true,
+          "type": "cds.UUID"
+        },
+        "bin": {
+          "type": "cds.Association",
+          "target": "visionpick.Bins",
+          "keys": [
+            {
+              "ref": [
+                "ID"
+              ],
+              "$generatedFieldName": "bin_ID"
+            }
+          ]
+        },
+        "bin_ID": {
+          "type": "cds.String",
+          "length": 50,
+          "@odata.foreignKey4": "bin"
+        },
+        "product": {
+          "type": "cds.String",
+          "length": 100
+        },
+        "quantity": {
+          "type": "cds.Integer"
+        },
+        "status": {
+          "type": "cds.String",
+          "length": 20,
+          "default": {
+            "val": "OPEN"
+          }
+        },
+        "priority": {
+          "type": "cds.Integer",
+          "default": {
+            "val": 2
+          }
+        }
+      }
+    },
+    "TaskService": {
+      "@source": "task-service.cds",
+      "kind": "service"
+    },
+    "TaskService.Bins": {
+      "kind": "entity",
+      "projection": {
+        "from": {
+          "ref": [
+            "visionpick.Bins"
+          ]
+        }
+      },
+      "elements": {
+        "ID": {
+          "key": true,
+          "type": "cds.String",
+          "length": 50
+        },
+        "zone": {
+          "type": "cds.String",
+          "length": 20
+        },
+        "aisle": {
+          "type": "cds.String",
+          "length": 10
+        },
+        "x_coord": {
+          "type": "cds.Integer"
+        },
+        "y_coord": {
+          "type": "cds.Integer"
+        }
+      }
+    },
+    "TaskService.Tasks": {
+      "kind": "entity",
+      "projection": {
+        "from": {
+          "ref": [
+            "visionpick.Tasks"
+          ]
+        }
+      },
+      "elements": {
+        "ID": {
+          "key": true,
+          "type": "cds.UUID"
+        },
+        "bin": {
+          "type": "cds.Association",
+          "target": "TaskService.Bins",
+          "keys": [
+            {
+              "ref": [
+                "ID"
+              ],
+              "$generatedFieldName": "bin_ID"
+            }
+          ]
+        },
+        "bin_ID": {
+          "type": "cds.String",
+          "length": 50,
+          "@odata.foreignKey4": "bin"
+        },
+        "product": {
+          "type": "cds.String",
+          "length": 100
+        },
+        "quantity": {
+          "type": "cds.Integer"
+        },
+        "status": {
+          "type": "cds.String",
+          "length": 20,
+          "default": {
+            "val": "OPEN"
+          }
+        },
+        "priority": {
+          "type": "cds.Integer",
+          "default": {
+            "val": 2
+          }
+        }
+      }
+    },
+    "TaskService.getNextBestTask": {
+      "kind": "action",
+      "params": {
+        "currentBinId": {
+          "type": "cds.String"
+        }
+      },
+      "returns": {
+        "type": "TaskService.Tasks"
+      }
+    },
+    "TaskService.confirmPick": {
+      "kind": "action",
+      "params": {
+        "taskId": {
+          "type": "cds.UUID"
+        }
+      },
+      "returns": {
+        "type": "cds.Boolean"
+      }
+    }
+  },
+  "meta": {
+    "creator": "CDS Compiler v5.9.16",
+    "flavor": "inferred"
+  },
+  "$version": "2.0"
+}
